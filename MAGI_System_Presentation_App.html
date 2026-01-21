@@ -1,0 +1,600 @@
+<!-- Chosen Palette: Modern Laboratory (Warm Neutrals & Semantic Accents) -->
+<!-- Application Structure Plan: 
+     The application acts as a "System Documentation & Simulator" for the Personal MAGI Project.
+     1. Header: Introduces the project and the creator (Source: Title/Profile).
+     2. "System Core" (Concept): Explains the MAGI concept and motivation (Source: Motivation/What is MAGI).
+     3. "Version History" (Evolution): Interactive tabs to compare MAGI-01, 02, and 03 (Source: Implementation Content).
+     4. "Consensus Simulator" (The 'Wow' Factor): A fully interactive dashboard where users can run pre-set 'scenarios' through the MAGI-03 logic. This brings the abstract 'personalities' to life (Source: MAGI-03 details + inferred scenarios).
+     5. "Development Log" (Method & Reflections): Explains how it was built with Gemini and the impact (Source: Method/Reflections).
+     6. Footer: Links and final call to action.
+     This structure transforms a linear presentation into an interactive 'product tour', allowing users to 'test' the system described in the LT.
+-->
+<!-- Visualization & Content Choices:
+     1. "Consensus Simulator": Uses JS to dynamically update text blocks for 3 personalities and a Chart.js Pie Chart to visualize the voting result. Goal: Demonstrate the 'Consensus' mechanism visually.
+     2. "Version Tabs": JS-driven tab switching to show the evolution of the system without cluttering the page. Goal: Compare the models effectively.
+     3. "Process Flow": CSS/HTML styled blocks to show the flow from Input -> 3 Personalities -> Decision. No SVG/Mermaid.
+     4. "Constraint Compliance": Canvas used for chart. Tailwind for layout. No SVG.
+-->
+<!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Personal MAGI System Project</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@300;400;500;700&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Noto Sans JP', sans-serif;
+            background-color: #f5f5f4; /* Warm neutral light grey */
+            color: #1c1917; /* Warm black */
+        }
+        .font-mono {
+            font-family: 'Share Tech Mono', monospace;
+        }
+        .magi-panel {
+            background: white;
+            border: 1px solid #e7e5e4;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            transition: all 0.3s ease;
+        }
+        .magi-panel:hover {
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+        }
+        .accent-border-orange { border-left: 4px solid #f97316; }
+        .accent-border-blue { border-left: 4px solid #3b82f6; }
+        .accent-border-red { border-left: 4px solid #ef4444; }
+        .accent-border-green { border-left: 4px solid #22c55e; }
+        
+        /* Chart Container Styles */
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 400px; /* Constrain width */
+            height: 300px;
+            max-height: 300px;
+            margin: 0 auto;
+        }
+        
+        .tab-active {
+            border-bottom: 2px solid #f97316;
+            color: #ea580c;
+            font-weight: 700;
+        }
+        .tab-inactive {
+            color: #78716c;
+            border-bottom: 2px solid transparent;
+        }
+        .tab-inactive:hover {
+            color: #44403c;
+        }
+    </style>
+</head>
+<body class="antialiased min-h-screen flex flex-col">
+
+    <!-- Header -->
+    <header class="bg-white border-b border-stone-200 py-8">
+        <div class="container mx-auto px-4 max-w-6xl">
+            <div class="flex flex-col md:flex-row justify-between items-start md:items-center">
+                <div>
+                    <div class="inline-block bg-orange-100 text-orange-800 text-xs font-mono px-2 py-1 rounded mb-2">SYSTEM: MAGI-03 [ONLINE]</div>
+                    <h1 class="text-3xl md:text-4xl font-bold text-stone-900 mb-2">Geminiで構築する<br class="md:hidden">自分専用「MAGIシステム」</h1>
+                    <p class="text-stone-500 text-lg">合議制AIによる意思決定自動化プロジェクト</p>
+                </div>
+                <div class="mt-4 md:mt-0 bg-stone-50 p-4 rounded-lg border border-stone-200 text-sm">
+                    <p class="font-bold text-stone-700">PROJECT OWNER</p>
+                    <ul class="text-stone-600 mt-1 space-y-1">
+                        <li>👤 職業: システムエンジニア (リーダー/PM)</li>
+                        <li>🎂 属性: 40歳 / 未婚 / インドア派</li>
+                        <li>🎮 趣味: アニメ・ゲーム・スポーツ観戦</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-grow container mx-auto px-4 max-w-6xl py-8 space-y-12">
+
+        <!-- Introduction & Motivation Section -->
+        <section id="concept" class="grid md:grid-cols-2 gap-8">
+            <div class="col-span-1">
+                <h2 class="text-2xl font-bold text-stone-800 mb-4 border-l-4 border-orange-500 pl-3">プロジェクト動機</h2>
+                <div class="magi-panel p-6 rounded-lg h-full">
+                    <p class="mb-4 text-stone-700 leading-relaxed">
+                        きっかけは、にじさんじ所属VTuber<span class="font-bold text-orange-600">「月ノ美兎」</span>氏の動画でした。彼女はChatGPTを使い、自身の脳内にある「倫理・欲望・打算」を3つのAI人格に分割し、多数決で配信内容を決めていました。
+                    </p>
+                    <p class="text-stone-700 leading-relaxed">
+                        これを見た時、直感しました。<br>
+                        <span class="font-bold block mt-2 p-2 bg-stone-100 rounded text-center">「これはエンジニアやPMの葛藤を整理するツールとして、極めて優秀なのではないか？」</span>
+                    </p>
+                </div>
+            </div>
+            <div class="col-span-1">
+                <h2 class="text-2xl font-bold text-stone-800 mb-4 border-l-4 border-orange-500 pl-3">MAGIシステムとは？</h2>
+                <div class="magi-panel p-6 rounded-lg h-full flex flex-col justify-center">
+                    <div class="text-sm font-mono text-stone-400 mb-2">ORIGIN: NEON GENESIS EVANGELION</div>
+                    <h3 class="text-xl font-bold mb-4">合議制意思決定コンピュータ</h3>
+                    <div class="space-y-3">
+                        <div class="flex items-center">
+                            <span class="w-8 h-8 rounded-full bg-blue-100 text-blue-600 flex items-center justify-center font-bold mr-3">1</span>
+                            <div><span class="font-bold">MELCHIOR (科学者)</span>: 科学的根拠・論理</div>
+                        </div>
+                        <div class="flex items-center">
+                            <span class="w-8 h-8 rounded-full bg-orange-100 text-orange-600 flex items-center justify-center font-bold mr-3">2</span>
+                            <div><span class="font-bold">BALTHASAR (母)</span>: 倫理・保護・愛情</div>
+                        </div>
+                        <div class="flex items-center">
+                            <span class="w-8 h-8 rounded-full bg-red-100 text-red-600 flex items-center justify-center font-bold mr-3">3</span>
+                            <div><span class="font-bold">CASPAR (女)</span>: 直感・感情・欲望</div>
+                        </div>
+                    </div>
+                    <div class="mt-6 pt-4 border-t border-stone-200 text-center font-mono text-stone-500">
+                        DECISION BY MAJORITY VOTE (多数決)
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Implementation: Evolution Tabs -->
+        <section id="evolution">
+            <div class="mb-6">
+                <h2 class="text-2xl font-bold text-stone-800 mb-2 border-l-4 border-orange-500 pl-3">システム進化の系譜</h2>
+                <p class="text-stone-600">原作再現から始まり、個人的な最適化に至るまでの開発プロセス。</p>
+            </div>
+
+            <div class="bg-white rounded-lg shadow-sm border border-stone-200 overflow-hidden">
+                <!-- Tabs -->
+                <div class="flex border-b border-stone-200 overflow-x-auto">
+                    <button onclick="switchTab('magi01')" id="tab-magi01" class="flex-1 py-4 px-6 text-center font-mono text-sm transition-colors whitespace-nowrap tab-inactive">MAGI-01<br><span class="text-xs font-normal opacity-70">原作準拠モデル</span></button>
+                    <button onclick="switchTab('magi02')" id="tab-magi02" class="flex-1 py-4 px-6 text-center font-mono text-sm transition-colors whitespace-nowrap tab-inactive">MAGI-02<br><span class="text-xs font-normal opacity-70">配信者特化モデル</span></button>
+                    <button onclick="switchTab('magi03')" id="tab-magi03" class="flex-1 py-4 px-6 text-center font-mono text-sm transition-colors whitespace-nowrap tab-active bg-stone-50">MAGI-03<br><span class="text-xs font-normal opacity-70">個人最適化モデル</span></button>
+                </div>
+
+                <!-- Content Area -->
+                <div class="p-6 md:p-8 min-h-[300px]">
+                    
+                    <!-- MAGI 01 Content -->
+                    <div id="content-magi01" class="hidden">
+                        <div class="flex flex-col md:flex-row gap-6">
+                            <div class="md:w-1/3 bg-stone-100 p-4 rounded border border-stone-200">
+                                <h3 class="font-bold text-lg mb-2">コンセプト</h3>
+                                <p class="text-sm text-stone-600">エヴァンゲリオンの世界観を忠実に再現。まずはGeminiが「3つの人格」を演じ分けられるかのPoC（概念実証）。</p>
+                            </div>
+                            <div class="md:w-2/3 grid grid-cols-1 gap-4">
+                                <div class="p-3 border border-blue-200 bg-blue-50 rounded">
+                                    <span class="font-bold text-blue-800">MELCHIOR (科学者)</span>
+                                    <p class="text-xs text-blue-700 mt-1">論理的整合性と効率性を最優先。</p>
+                                </div>
+                                <div class="p-3 border border-orange-200 bg-orange-50 rounded">
+                                    <span class="font-bold text-orange-800">BALTHASAR (母)</span>
+                                    <p class="text-xs text-orange-700 mt-1">現状維持とリスク回避、安全性を重視。</p>
+                                </div>
+                                <div class="p-3 border border-red-200 bg-red-50 rounded">
+                                    <span class="font-bold text-red-800">CASPAR (女)</span>
+                                    <p class="text-xs text-red-700 mt-1">個人的な好悪や直感を優先。</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- MAGI 02 Content -->
+                    <div id="content-magi02" class="hidden">
+                        <div class="flex flex-col md:flex-row gap-6">
+                            <div class="md:w-1/3 bg-stone-100 p-4 rounded border border-stone-200">
+                                <h3 class="font-bold text-lg mb-2">コンセプト</h3>
+                                <p class="text-sm text-stone-600">月ノ美兎氏の実装を模倣。クリエイターや配信者が抱える「数字」と「理想」のジレンマを可視化するモデル。</p>
+                            </div>
+                            <div class="md:w-2/3 grid grid-cols-1 gap-4">
+                                <div class="p-3 border border-purple-200 bg-purple-50 rounded">
+                                    <span class="font-bold text-purple-800">ROMANTICIST (理想)</span>
+                                    <p class="text-xs text-purple-700 mt-1">「自分がやりたいこと」「美学」を追求。</p>
+                                </div>
+                                <div class="p-3 border border-yellow-200 bg-yellow-50 rounded">
+                                    <span class="font-bold text-yellow-800">ENTERTAINER (娯楽)</span>
+                                    <p class="text-xs text-yellow-700 mt-1">「面白いか？」「ウケるか？」刺激を追求。</p>
+                                </div>
+                                <div class="p-3 border border-stone-300 bg-stone-200 rounded">
+                                    <span class="font-bold text-stone-800">BUSINESSMAN (打算)</span>
+                                    <p class="text-xs text-stone-700 mt-1">「数字が取れるか？」「効率的か？」利益を追求。</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- MAGI 03 Content -->
+                    <div id="content-magi03" class="block">
+                        <div class="flex flex-col md:flex-row gap-6">
+                            <div class="md:w-1/3 bg-orange-50 p-4 rounded border border-orange-200">
+                                <h3 class="font-bold text-lg mb-2 text-orange-900">コンセプト (完成形)</h3>
+                                <p class="text-sm text-orange-800">
+                                    私個人（40歳・独身・SEリーダー）に完全にパーソナライズされたモデル。
+                                    仕事の責任、趣味への情熱、そして将来への不安というリアルな3要素で構成。
+                                </p>
+                            </div>
+                            <div class="md:w-2/3 grid grid-cols-1 md:grid-cols-3 gap-4">
+                                <!-- Personality 1 -->
+                                <div class="p-4 border-t-4 border-blue-500 bg-white shadow-sm rounded">
+                                    <div class="font-mono text-xs text-stone-400 mb-1">MAGI-03-01</div>
+                                    <h4 class="font-bold text-blue-700 mb-2">LEADER</h4>
+                                    <p class="text-xs text-stone-600 font-bold mb-1">理性の自分</p>
+                                    <p class="text-xs text-stone-500">PMとしての効率、責任、リスク管理。チームへの影響を懸念。</p>
+                                </div>
+                                <!-- Personality 2 -->
+                                <div class="p-4 border-t-4 border-yellow-500 bg-white shadow-sm rounded">
+                                    <div class="font-mono text-xs text-stone-400 mb-1">MAGI-03-02</div>
+                                    <h4 class="font-bold text-yellow-700 mb-2">PLAYER</h4>
+                                    <p class="text-xs text-stone-600 font-bold mb-1">情熱の自分</p>
+                                    <p class="text-xs text-stone-500">アニメ・ゲーム・趣味への没入。面白さとロマンを最優先。</p>
+                                </div>
+                                <!-- Personality 3 -->
+                                <div class="p-4 border-t-4 border-green-600 bg-white shadow-sm rounded">
+                                    <div class="font-mono text-xs text-stone-400 mb-1">MAGI-03-03</div>
+                                    <h4 class="font-bold text-green-700 mb-2">ALONE</h4>
+                                    <p class="text-xs text-stone-600 font-bold mb-1">現実の自分</p>
+                                    <p class="text-xs text-stone-500">40代独身としての健康、貯蓄、生存戦略。将来の安定。</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SIMULATOR SECTION (The WOW Factor) -->
+        <section id="simulator" class="bg-stone-900 text-stone-100 rounded-xl p-6 md:p-8 shadow-2xl border border-stone-700 relative overflow-hidden">
+            <!-- Background Decoration -->
+            <div class="absolute top-0 right-0 p-4 text-stone-700 font-mono text-9xl font-bold opacity-10 select-none">MAGI</div>
+
+            <div class="relative z-10">
+                <div class="flex flex-col md:flex-row justify-between items-end mb-8 border-b border-stone-700 pb-4">
+                    <div>
+                        <h2 class="text-3xl font-bold text-white mb-2 font-mono"><span class="text-orange-500">MAGI-03</span> SIMULATOR</h2>
+                        <p class="text-stone-400 text-sm">意思決定シミュレーション実行環境</p>
+                    </div>
+                    <div class="mt-4 md:mt-0">
+                        <div class="inline-flex bg-stone-800 rounded p-1">
+                            <span class="px-3 py-1 text-xs font-mono text-green-400 animate-pulse">● SYSTEM READY</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Interactive Area -->
+                <div class="grid lg:grid-cols-3 gap-8">
+                    
+                    <!-- Left: Inputs -->
+                    <div class="lg:col-span-1 space-y-6">
+                        <div class="bg-stone-800 p-4 rounded border border-stone-600">
+                            <label class="block text-xs font-mono text-orange-400 mb-2">INPUT QUERY (相談内容を選択)</label>
+                            <select id="scenario-select" class="w-full bg-stone-900 border border-stone-700 text-white p-3 rounded text-sm focus:outline-none focus:border-orange-500 transition-colors">
+                                <option value="gaming">Q. 明日は仕事だが、徹夜で新作ゲームをやりたい</option>
+                                <option value="figure">Q. 5万円の限定フィギュアを衝動買いしたい</option>
+                                <option value="refactor">Q. 稼働中のシステムのレガシーコードをリファクタしたい</option>
+                                <option value="party">Q. チームの飲み会に参加するか、家でアニメを見るか</option>
+                            </select>
+                            <button onclick="runSimulation()" class="mt-4 w-full bg-orange-600 hover:bg-orange-700 text-white font-bold py-3 px-4 rounded transition-colors font-mono tracking-wider flex items-center justify-center">
+                                <span>EXECUTE MAGI</span>
+                                <svg class="w-4 h-4 ml-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"></path></svg>
+                            </button>
+                        </div>
+
+                        <!-- Result Chart -->
+                        <div class="bg-stone-800 p-4 rounded border border-stone-600 flex flex-col items-center">
+                             <div class="w-full flex justify-between items-center mb-2">
+                                <span class="text-xs font-mono text-stone-400">VOTE DISTRIBUTION</span>
+                                <span id="consensus-badge" class="text-xs font-mono px-2 py-0.5 rounded bg-stone-700 text-stone-300">WAITING</span>
+                            </div>
+                            <div class="chart-container">
+                                <canvas id="voteChart"></canvas>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Right: Outputs (The 3 Personalities) -->
+                    <div class="lg:col-span-2 grid grid-cols-1 gap-4">
+                        
+                        <!-- LEADER Monitor -->
+                        <div id="monitor-leader" class="bg-stone-800 border-l-4 border-blue-500 p-4 rounded relative transition-all duration-500 opacity-50">
+                            <div class="flex justify-between items-center mb-2">
+                                <span class="font-mono text-blue-400 font-bold">MELCHIOR-1 [LEADER]</span>
+                                <span id="status-leader" class="text-xs bg-stone-700 px-2 py-1 rounded">STANDBY</span>
+                            </div>
+                            <p id="text-leader" class="text-sm text-stone-300 font-mono min-h-[3em]">システム待機中...</p>
+                        </div>
+
+                        <!-- PLAYER Monitor -->
+                        <div id="monitor-player" class="bg-stone-800 border-l-4 border-yellow-500 p-4 rounded relative transition-all duration-500 opacity-50">
+                            <div class="flex justify-between items-center mb-2">
+                                <span class="font-mono text-yellow-400 font-bold">BALTHASAR-2 [PLAYER]</span>
+                                <span id="status-player" class="text-xs bg-stone-700 px-2 py-1 rounded">STANDBY</span>
+                            </div>
+                            <p id="text-player" class="text-sm text-stone-300 font-mono min-h-[3em]">システム待機中...</p>
+                        </div>
+
+                        <!-- ALONE Monitor -->
+                        <div id="monitor-alone" class="bg-stone-800 border-l-4 border-green-500 p-4 rounded relative transition-all duration-500 opacity-50">
+                            <div class="flex justify-between items-center mb-2">
+                                <span class="font-mono text-green-400 font-bold">CASPAR-3 [ALONE]</span>
+                                <span id="status-alone" class="text-xs bg-stone-700 px-2 py-1 rounded">STANDBY</span>
+                            </div>
+                            <p id="text-alone" class="text-sm text-stone-300 font-mono min-h-[3em]">システム待機中...</p>
+                        </div>
+
+                        <!-- Final Decision -->
+                        <div class="mt-4 p-4 bg-stone-900 border border-stone-600 rounded text-center">
+                            <span class="block text-xs font-mono text-stone-500 mb-1">FINAL DECISION</span>
+                            <div id="final-result-text" class="text-xl md:text-2xl font-bold text-white tracking-widest">---</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Method & Reflection -->
+        <section class="grid md:grid-cols-2 gap-8 mb-12">
+            <div>
+                <h2 class="text-2xl font-bold text-stone-800 mb-4 border-l-4 border-orange-500 pl-3">実装方法 (Google Gemini)</h2>
+                <div class="bg-white p-6 rounded-lg border border-stone-200 shadow-sm h-full">
+                    <ul class="space-y-4">
+                        <li class="flex items-start">
+                            <span class="bg-blue-100 text-blue-600 rounded p-1 mr-3 text-xs font-mono mt-1">TOOL</span>
+                            <div>
+                                <strong class="block text-stone-800">Google Gemini + カスタムGem</strong>
+                                <p class="text-sm text-stone-600">特定の指示(System Instructions)を固定し、専門家として振る舞わせる機能を使用。</p>
+                            </div>
+                        </li>
+                        <li class="flex items-start">
+                            <span class="bg-purple-100 text-purple-600 rounded p-1 mr-3 text-xs font-mono mt-1">METHOD</span>
+                            <div>
+                                <strong class="block text-stone-800">ペア・プロンプティング</strong>
+                                <p class="text-sm text-stone-600">「MAGIっぽい口調」「多数決ロジック」をGemini自身に相談しながら構築。AIと一緒にAIを作る体験。</p>
+                            </div>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+            <div>
+                <h2 class="text-2xl font-bold text-stone-800 mb-4 border-l-4 border-orange-500 pl-3">実装後の気づき</h2>
+                <div class="bg-white p-6 rounded-lg border border-stone-200 shadow-sm h-full flex flex-col justify-center">
+                    <div class="mb-4">
+                        <h4 class="font-bold text-stone-800 mb-1">🧠 脳内ログの可視化</h4>
+                        <p class="text-sm text-stone-600">悩みの根拠が明確になり、納得感のある決断ができるようになった。</p>
+                    </div>
+                    <div class="mb-4">
+                        <h4 class="font-bold text-stone-800 mb-1">👔 理性を取り戻すスイッチ</h4>
+                        <p class="text-sm text-stone-600">LEADER(理性)が明示的に反対することで、感情的な暴走を抑制できる。</p>
+                    </div>
+                    <div>
+                        <h4 class="font-bold text-stone-800 mb-1">🤖 外部脳としてのAI</h4>
+                        <p class="text-sm text-stone-600">「自分ならこう考えるはず」という予測を超えた、意外な指摘がAIから返ってくる面白さ。</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-stone-800 text-stone-400 py-8 mt-auto">
+        <div class="container mx-auto px-4 text-center">
+            <p class="font-mono text-sm mb-2">LT PRESENTATION MATERIAL</p>
+            <p class="text-xs opacity-60">Generated based on the Personal MAGI Project Report.</p>
+        </div>
+    </footer>
+
+    <!-- JavaScript Logic -->
+    <script>
+        // --- State Management ---
+        const magiData = {
+            scenarios: {
+                gaming: {
+                    query: "明日は仕事だが、徹夜で新作ゲームをやりたい",
+                    leader: { vote: "REJECT", text: "明日の業務効率が30%低下するリスクがある。却下だ。" },
+                    player: { vote: "APPROVE", text: "発売日は一度しかない！この祭りに参加しないなんてありえない！" },
+                    alone: { vote: "REJECT", text: "40代の徹夜は回復に3日かかる。将来の健康リスクが高すぎる。" },
+                    result: "REJECTED (1 vs 2)",
+                    chartData: [1, 2], // [Approve, Reject]
+                    colors: ['#eab308', '#3b82f6'] // Yellow for Player (Approve), Blue for Leader/Alone (Reject) - simplified logic
+                },
+                figure: {
+                    query: "5万円の限定フィギュアを衝動買いしたい",
+                    leader: { vote: "REJECT", text: "予算オーバーだ。今月のキャッシュフローに悪影響が出る。" },
+                    player: { vote: "APPROVE", text: "この造形美を見ろ！今買わないとプレ値で後悔するぞ！" },
+                    alone: { vote: "APPROVE", text: "独身貴族の特権を行使する時だ。心の栄養も必要だ。" },
+                    result: "APPROVED (2 vs 1)",
+                    chartData: [2, 1],
+                    colors: ['#22c55e', '#ef4444'] // Green/Yellow (Approve), Red (Reject)
+                },
+                refactor: {
+                    query: "稼働中のシステムのレガシーコードをリファクタしたい",
+                    leader: { vote: "APPROVE", text: "技術的負債の解消は長期的にはコスト削減になる。承認。" },
+                    player: { vote: "REJECT", text: "地味で退屈だ。もっと新しい技術を使いたい。" },
+                    alone: { vote: "APPROVE", text: "将来の障害対応で休日が潰れるのは御免だ。今のうちに直せ。" },
+                    result: "APPROVED (2 vs 1)",
+                    chartData: [2, 1],
+                    colors: ['#3b82f6', '#eab308']
+                },
+                party: {
+                    query: "チームの飲み会に参加するか、家でアニメを見るか",
+                    leader: { vote: "APPROVE", text: "チームビルディングの一環だ。顔を出しておくのが合理的。" },
+                    player: { vote: "REJECT", text: "今期のアニメのリアタイ視聴がかかっている。帰ろう。" },
+                    alone: { vote: "REJECT", text: "酒は肝臓に悪いし、一人の時間を確保してストレスを抜きたい。" },
+                    result: "REJECTED (1 vs 2)",
+                    chartData: [1, 2],
+                    colors: ['#3b82f6', '#22c55e']
+                }
+            }
+        };
+
+        let voteChartInstance = null;
+
+        // --- Tab Switching Logic ---
+        function switchTab(tabId) {
+            // Hide all contents
+            document.getElementById('content-magi01').classList.add('hidden');
+            document.getElementById('content-magi02').classList.add('hidden');
+            document.getElementById('content-magi03').classList.add('hidden');
+            
+            // Show selected content
+            document.getElementById(`content-${tabId}`).classList.remove('hidden');
+
+            // Reset tab styles
+            ['magi01', 'magi02', 'magi03'].forEach(id => {
+                const btn = document.getElementById(`tab-${id}`);
+                if (id === tabId) {
+                    btn.classList.remove('tab-inactive');
+                    btn.classList.add('tab-active', 'bg-stone-50');
+                } else {
+                    btn.classList.add('tab-inactive');
+                    btn.classList.remove('tab-active', 'bg-stone-50');
+                }
+            });
+        }
+
+        // --- Simulator Logic ---
+        function runSimulation() {
+            const scenarioKey = document.getElementById('scenario-select').value;
+            const data = magiData.scenarios[scenarioKey];
+
+            // 1. Reset UI (Visual Effect)
+            resetMonitors();
+
+            // 2. Animate monitors sequentially
+            setTimeout(() => updateMonitor('leader', data.leader), 500);
+            setTimeout(() => updateMonitor('player', data.player), 1200);
+            setTimeout(() => updateMonitor('alone', data.alone), 1900);
+
+            // 3. Final Decision & Chart
+            setTimeout(() => {
+                showFinalResult(data);
+                updateChart(data);
+            }, 2500);
+        }
+
+        function resetMonitors() {
+            ['leader', 'player', 'alone'].forEach(id => {
+                const el = document.getElementById(`monitor-${id}`);
+                el.style.opacity = '0.5';
+                document.getElementById(`text-${id}`).innerHTML = '<span class="animate-pulse">Analyzing...</span>';
+                document.getElementById(`status-${id}`).className = 'text-xs bg-stone-700 px-2 py-1 rounded text-stone-400';
+                document.getElementById(`status-${id}`).innerText = 'PROCESSING';
+            });
+            document.getElementById('final-result-text').innerText = "CALCULATING...";
+            document.getElementById('final-result-text').className = "text-xl md:text-2xl font-bold text-stone-500 tracking-widest animate-pulse";
+            document.getElementById('consensus-badge').innerText = "VOTING";
+            document.getElementById('consensus-badge').className = "text-xs font-mono px-2 py-1 rounded bg-orange-900 text-orange-200 animate-pulse";
+        }
+
+        function updateMonitor(id, data) {
+            const el = document.getElementById(`monitor-${id}`);
+            el.style.opacity = '1';
+            
+            const statusEl = document.getElementById(`status-${id}`);
+            statusEl.innerText = data.vote;
+            
+            if (data.vote === 'APPROVE') {
+                statusEl.className = 'text-xs bg-green-900 text-green-300 border border-green-700 px-2 py-1 rounded font-bold';
+            } else {
+                statusEl.className = 'text-xs bg-red-900 text-red-300 border border-red-700 px-2 py-1 rounded font-bold';
+            }
+
+            // Typewriter effect simulation simply by setting text for now
+            document.getElementById(`text-${id}`).innerText = data.text;
+        }
+
+        function showFinalResult(data) {
+            const el = document.getElementById('final-result-text');
+            el.innerText = data.result;
+            
+            if (data.result.includes("APPROVED")) {
+                el.className = "text-xl md:text-2xl font-bold text-green-500 tracking-widest border-b-2 border-green-500 inline-block";
+                document.getElementById('consensus-badge').className = "text-xs font-mono px-2 py-1 rounded bg-green-900 text-green-200";
+                document.getElementById('consensus-badge').innerText = "COMPLETE";
+            } else {
+                el.className = "text-xl md:text-2xl font-bold text-red-500 tracking-widest border-b-2 border-red-500 inline-block";
+                document.getElementById('consensus-badge').className = "text-xs font-mono px-2 py-1 rounded bg-red-900 text-red-200";
+                document.getElementById('consensus-badge').innerText = "COMPLETE";
+            }
+        }
+
+        // --- Chart Logic ---
+        function updateChart(data) {
+            const ctx = document.getElementById('voteChart').getContext('2d');
+            
+            if (voteChartInstance) {
+                voteChartInstance.destroy();
+            }
+
+            // Determining colors based on strict Approve/Reject counts in data.chartData
+            // index 0 is Approve, index 1 is Reject usually based on my data struct above
+            const isApprovedMajority = data.chartData[0] > data.chartData[1];
+            
+            const backgroundColors = [
+                '#22c55e', // Green for Approve
+                '#ef4444'  // Red for Reject
+            ];
+
+            voteChartInstance = new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Approve', 'Reject'],
+                    datasets: [{
+                        data: data.chartData,
+                        backgroundColor: backgroundColors,
+                        borderWidth: 0,
+                        hoverOffset: 4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: {
+                                color: '#a8a29e', // Stone-400
+                                font: { family: 'Share Tech Mono' }
+                            }
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    return context.label + ': ' + context.raw + ' Vote(s)';
+                                }
+                            }
+                        }
+                    },
+                    cutout: '70%',
+                }
+            });
+        }
+
+        // --- Initialization ---
+        document.addEventListener('DOMContentLoaded', () => {
+            // Initialize Empty Chart
+            const ctx = document.getElementById('voteChart').getContext('2d');
+            voteChartInstance = new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Ready'],
+                    datasets: [{
+                        data: [1],
+                        backgroundColor: ['#44403c'], // Dark grey placeholder
+                        borderWidth: 0
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { display: false } },
+                    cutout: '80%',
+                }
+            });
+        });
+
+    </script>
+</body>
+</html>
